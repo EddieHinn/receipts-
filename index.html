@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration - RoyalStart</title>
+
+<style>
+body{
+  font-family:Arial;
+  background:#f5f7fb;
+  margin:0;
+}
+
+.container{
+  max-width:750px;
+  margin:60px auto;
+  background:white;
+  padding:30px;
+  border-radius:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+h2{
+  color:#0b1f4d;
+}
+
+input, select{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:1px solid #ddd;
+  border-radius:10px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  background:#d6b25e;
+  border:none;
+  border-radius:50px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.search-box{
+  margin-top:20px;
+  padding:12px;
+  width:100%;
+  border:2px solid #0b1f4d;
+  border-radius:10px;
+}
+
+table{
+  width:100%;
+  margin-top:20px;
+  border-collapse:collapse;
+}
+
+th, td{
+  border:1px solid #ddd;
+  padding:10px;
+  text-align:left;
+}
+
+th{
+  background:#0b1f4d;
+  color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Register Student & Parent</h2>
+
+  <input type="text" id="parent" placeholder="Parent Name">
+  <input type="text" id="phone" placeholder="Parent Phone">
+  <input type="text" id="mpesa" placeholder="M-Pesa Name">
+  <input type="text" id="child" placeholder="Child Name">
+  <input type="text" id="adm" placeholder="Admission Number">
+
+  <select id="class">
+    <option value="">Select Class</option>
+    <option>Playgroup</option>
+    <option>PP1</option>
+    <option>PP2</option>
+    <option>Grade 1</option>
+    <option>Grade 2</option>
+    <option>Grade 3</option>
+    <option>Grade 4</option>
+    <option>Grade 5</option>
+    <option>Grade 6</option>
+    <option>Grade 7</option>
+    <option>Grade 8</option>
+    <option>Grade 9</option>
+  </select>
+
+  <button onclick="addStudent()">Save Record</button>
+
+  <!-- SEARCH ENGINE -->
+  <input 
+    type="text" 
+    class="search-box" 
+    placeholder="Search by student, parent, M-Pesa or admission number..."
+    onkeyup="searchData(this.value)"
+  >
+
+  <table>
+    <thead>
+      <tr>
+        <th>Parent</th>
+        <th>Child</th>
+        <th>M-Pesa Name</th>
+        <th>Admission No</th>
+        <th>Class</th>
+      </tr>
+    </thead>
+    <tbody id="dataTable"></tbody>
+  </table>
+
+</div>
+
+<script>
+
+// Load saved data OR start empty
+let records = JSON.parse(localStorage.getItem("students")) || [];
+
+// Render on load
+render(records);
+
+function addStudent(){
+
+  let parent = document.getElementById("parent").value;
+  let phone = document.getElementById("phone").value;
+  let mpesa = document.getElementById("mpesa").value;
+  let child = document.getElementById("child").value;
+  let adm = document.getElementById("adm").value;
+  let cls = document.getElementById("class").value;
+
+  if(parent && child && mpesa && adm && cls){
+
+    let newRecord = {
+      parent,
+      phone,
+      mpesa,
+      child,
+      adm,
+      cls
+    };
+
+    records.push(newRecord);
+
+    // SAVE PERMANENTLY
+    localStorage.setItem("students", JSON.stringify(records));
+
+    render(records);
+
+    // clear form
+    document.getElementById("parent").value = "";
+    document.getElementById("phone").value = "";
+    document.getElementById("mpesa").value = "";
+    document.getElementById("child").value = "";
+    document.getElementById("adm").value = "";
+    document.getElementById("class").value = "";
+
+  } else {
+    alert("Please fill all fields");
+  }
+}
+
+// RENDER TABLE
+function render(data){
+
+  let table = document.getElementById("dataTable");
+  table.innerHTML = "";
+
+  data.forEach(r => {
+    table.innerHTML += `
+      <tr>
+        <td>${r.parent}</td>
+        <td>${r.child}</td>
+        <td>${r.mpesa}</td>
+        <td>${r.adm}</td>
+        <td>${r.cls}</td>
+      </tr>
+    `;
+  });
+
+}
+
+// SEARCH FUNCTION
+function searchData(keyword){
+
+  keyword = keyword.toLowerCase();
+
+  let filtered = records.filter(r =>
+    r.parent.toLowerCase().includes(keyword) ||
+    r.child.toLowerCase().includes(keyword) ||
+    r.mpesa.toLowerCase().includes(keyword) ||
+    r.adm.toLowerCase().includes(keyword)
+  );
+
+  render(filtered);
+}
+
+</script>
+
+</body>
+</html>
